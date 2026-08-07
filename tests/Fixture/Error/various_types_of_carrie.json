@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "various_types_of_carrie",
+  "description": "Shipments must share the same carrier category",
+  "details": null
+}

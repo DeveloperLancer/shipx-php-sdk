@@ -1,0 +1,16 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/organizations/1/mpks?page=1",
+  "count": 1,
+  "page": 1,
+  "per_page": 20,
+  "items": [
+    {
+      "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/mpks/10",
+      "id": 10,
+      "name": "Marketing",
+      "description": "Marketing department",
+      "created_at": "2024-01-15T10:00:00+01:00",
+      "updated_at": "2024-06-15T12:30:00+02:00"
+    }
+  ]
+}

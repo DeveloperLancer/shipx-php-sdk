@@ -1,0 +1,6 @@
+{
+  "status": 403,
+  "error": "token_invalid",
+  "description": "Token is invalid",
+  "details": null
+}

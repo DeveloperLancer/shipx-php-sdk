@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "error": "validation_failed",
+  "description": "Validation failed",
+  "details": {
+    "receiver.email": ["invalid"],
+    "insurance": ["too_small"]
+  }
+}

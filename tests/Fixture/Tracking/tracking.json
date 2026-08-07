@@ -1,0 +1,33 @@
+{
+  "tracking_number": "5200000123456",
+  "service": "inpost_locker_standard",
+  "type": "inpost_locker_standard",
+  "status": "delivered",
+  "custom_attributes": {
+    "size": "A",
+    "target_machine_id": "KAT07A",
+    "target_machine_detail": {
+      "name": "KAT07A",
+      "type": "parcel_locker",
+      "location_description": "Near entrance",
+      "opening_hours": "24/7"
+    }
+  },
+  "tracking_details": [
+    {
+      "status": "delivered",
+      "origin_status": "DOR",
+      "agency": null,
+      "datetime": "2023-12-18T11:20:06.000+01:00"
+    },
+    {
+      "status": "ready_to_pickup",
+      "origin_status": "P_U_R",
+      "agency": null,
+      "datetime": "2023-12-17T09:00:00.000+01:00"
+    }
+  ],
+  "expected_flow": [],
+  "created_at": "2023-12-15T10:00:00.000+01:00",
+  "updated_at": "2023-12-18T11:20:06.000+01:00"
+}

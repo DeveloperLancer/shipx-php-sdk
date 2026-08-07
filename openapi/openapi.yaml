@@ -1,0 +1,2662 @@
+openapi: "3.0.3"
+info:
+  title: ShipX API (unofficial / shipx-php-sdk)
+  version: "1.1"
+  description: |
+    Unofficial OpenAPI description of InPost ShipX (PL) maintained with
+    dev-lancer/shipx-php-sdk. Not an official InPost document.
+    Behavioral source of truth: InPost Confluence documentation.
+
+    Canonical operation inventory lives in resources/contract/operations.json.
+    Paths are added to this document as SDK resources are implemented.
+
+servers:
+  - url: https://sandbox-api-shipx-pl.easypack24.net
+    description: Sandbox / development (PL)
+  - url: https://api-shipx-pl.easypack24.net
+    description: Production (PL)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /v1/organizations:
+    get:
+      operationId: getOrganizationsV1
+      tags: [Organizations]
+      summary: List organizations available for the token
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Paginated organization list
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}:
+    get:
+      operationId: getOrganizationByIdV1
+      tags: [Organizations]
+      summary: Get organization by id
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Organization details
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/statistics:
+    get:
+      operationId: getOrganizationStatisticsV1
+      tags: [Organizations]
+      summary: Organization shipment statistics
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      responses:
+        '200':
+          description: Shipment counters
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationStatistics'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/shipments:
+    get:
+      operationId: getOrganizationShipmentsV1
+      tags: [Shipments]
+      summary: List organization shipments
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: tracking_number
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: service
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: reference
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: id
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Paginated shipment list
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createOrganizationShipmentV1
+      tags: [Shipments]
+      summary: Create shipment (simplified or offer mode)
+      description: |
+        With `service`: simplified mode (API selects/buys). Without `service`: offer mode
+        (async offers_prepared → select_offer → buy). Response often has status=created
+        and tracking_number=null. Applications use GET or webhooks. This SDK does not poll.
+        Offers expire after ~5 minutes; a minimal PUT may regenerate offers.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShipmentRequest'
+      responses:
+        '200':
+          description: Shipment created (async; often status=created)
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '201':
+          description: Shipment created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/shipments/{shipment_id}:
+    get:
+      operationId: getShipmentByIdV1
+      tags: [Shipments]
+      summary: Get shipment by id
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+      responses:
+        '200':
+          description: Shipment details
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      operationId: updateShipmentV1
+      tags: [Shipments]
+      summary: Update shipment
+      description: Partial update. Minimal body may regenerate offers in offer mode.
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShipmentRequest'
+      responses:
+        '200':
+          description: Updated shipment
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      operationId: deleteShipmentV1
+      tags: [Shipments]
+      summary: Cancel shipment
+      description: |
+        Allowed for status created or offers_prepared; otherwise invalid_action.
+        Public SDK method is cancel(). Response is typically 204.
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+      responses:
+        '204':
+          description: Cancelled
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/shipments/{shipment_id}/select_offer:
+    post:
+      operationId: selectShipmentOfferV1
+      tags: [Shipments]
+      summary: Select a shipment offer
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelectOfferRequest'
+      responses:
+        '200':
+          description: Shipment with selected offer
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/shipments/{shipment_id}/buy:
+    post:
+      operationId: buyShipmentV1
+      tags: [Shipments]
+      summary: Buy / pay for selected offer
+      description: Asynchronous purchase. This SDK does not poll for confirmation.
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+      responses:
+        '200':
+          description: Shipment after buy request
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/shipments/select_offers:
+    post:
+      operationId: selectOrganizationShipmentOffersV1
+      tags: [Shipments]
+      summary: Bulk select offers
+      description: Max 100 rows. Typically responds 204 No Content.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelectOffersBulkRequest'
+      responses:
+        '204':
+          description: Offers selected
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/shipments/bulk_buy:
+    post:
+      operationId: bulkBuyOrganizationShipmentsV1
+      tags: [Shipments]
+      summary: Bulk buy shipments
+      description: Max 100 rows. Asynchronous; typically 204. This SDK does not poll.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkBuyShipmentsRequest'
+      responses:
+        '204':
+          description: Buy accepted
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/batches:
+    post:
+      operationId: createOrganizationBatchV1
+      tags: [Batches]
+      summary: Create a shipment batch
+      description: Nested shipments are processed asynchronously; webhooks fire per shipment.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBatchRequest'
+      responses:
+        '200':
+          description: Batch created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '201':
+          description: Batch created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/batches/{batch_id}:
+    get:
+      operationId: getBatchByIdV1
+      tags: [Batches]
+      summary: Get batch by id
+      parameters:
+        - $ref: '#/components/parameters/BatchIdPath'
+      responses:
+        '200':
+          description: Batch details
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/shipments/{shipment_id}/label:
+    get:
+      operationId: getShipmentLabelV1
+      tags: [Labels]
+      summary: Download a single shipment label
+      description: |
+        Requires shipment status confirmed (or later) and a sender token; otherwise invalid_action.
+        Response is binary (PDF / ZPL / EPL), not JSON. This SDK does not poll for confirmation.
+      parameters:
+        - $ref: '#/components/parameters/ShipmentIdPath'
+        - $ref: '#/components/parameters/LabelFormatQuery'
+        - $ref: '#/components/parameters/LabelTypeQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/LabelBinary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/shipments/labels:
+    get:
+      operationId: getOrganizationShipmentLabelsV1
+      tags: [Labels]
+      summary: Download multiple shipment labels (GET)
+      description: |
+        Max 100 shipment ids. Mixed services often return ZIP. Requires confirmed+ shipments.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - name: shipment_ids
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 100
+            items:
+              type: integer
+              minimum: 1
+        - $ref: '#/components/parameters/LabelFormatQuery'
+        - $ref: '#/components/parameters/LabelTypeQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/LabelBinary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createOrganizationShipmentLabelsV1
+      tags: [Labels]
+      summary: Download multiple shipment labels (POST)
+      description: |
+        Semantically a bulk download (inventory name create*). Max 100 ids. type omitted uses API default.
+        Courier EPL vs locker/allegro EPL2 is documented by InPost; SDK does not split enum cases.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelBulkDownloadRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/LabelBinary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/tracking/{tracking_number}:
+    get:
+      operationId: getTrackingByNumberV1
+      tags: [Tracking]
+      summary: Get public tracking by number
+      description: |
+        No Authorization header. Sandbox tracking is unreliable/empty. Data retained ~45 days.
+        Upstream error key spelling: uknown_tracking_number.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/TrackingNumberPath'
+      responses:
+        '200':
+          description: Tracking snapshot
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tracking'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/tracking/{tracking_number}/service_history:
+    get:
+      operationId: getTrackingServiceHistoryV1
+      tags: [Tracking]
+      summary: Get tracking service history
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/TrackingNumberPath'
+      responses:
+        '200':
+          description: Service history
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingServiceHistory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/statuses:
+    get:
+      operationId: getStatusesV1
+      tags: [Statuses]
+      summary: List shipment status definitions
+      description: Public dictionary; no pagination. No Authorization header.
+      security: []
+      parameters:
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pl_PL, en_GB]
+        - name: shipment_type
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Status definitions
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatusDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/services:
+    get:
+      operationId: getServicesV1
+      tags: [Services]
+      summary: List service catalog
+      description: |
+        Public global catalog (not organization.services entitlements).
+        additional_services here differ from shipment create additional_services (sms/email/saturday).
+      security: []
+      responses:
+        '200':
+          description: Service definitions
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceDefinition'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/points:
+    get:
+      operationId: getPointsV1
+      tags: [Points]
+      summary: Search InPost points
+      description: |
+        Bearer required (ShipX + Points token). Uses the configured ShipX Environment
+        host (api-shipx-pl.easypack24.net / sandbox), not api.inpost.pl.
+        Multi-value filters (name, type, functions, fields, …) are comma-separated.
+        Response includes total_pages. Geowidget V5 is UI outside this SDK;
+        applications should cache large result sets and may use updated_from/updated_to for sync.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 25
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Point name or comma-separated list (e.g. KRA01,KRA02).
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Point type or comma-separated list (e.g. parcel_locker).
+        - name: functions
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: partner_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: is_next
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: payment_available
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: location_247
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: virtual
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: post_code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: province
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: updated_from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: updated_to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: relative_point
+          in: query
+          required: false
+          schema:
+            type: string
+          description: "lat,lng (e.g. 52.123,19.321)"
+        - name: relative_post_code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: max_distance
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50000
+          description: Metres; API default often 10000.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: sort_by
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [name, distance_to_relative_point, status]
+        - name: sort_order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: fields
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Sparse fieldset, comma-separated.
+        - name: supported_locker_temperatures
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated points (includes total_pages)
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/points/{point_name}:
+    get:
+      operationId: getPointByNameV1
+      tags: [Points]
+      summary: Get point by name
+      description: |
+        Bearer required. Path uses ShipX Environment host.
+        Point.name is the identifier used as shipment target_point / dropoff_point.
+      parameters:
+        - $ref: '#/components/parameters/PointNamePath'
+      responses:
+        '200':
+          description: Point details
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Point'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/dispatch_orders:
+    post:
+      operationId: createOrganizationDispatchOrderV1
+      tags: [DispatchOrders]
+      summary: Create a dispatch order
+      description: |
+        Courier pickup request for confirmed shipments not already on another DO.
+        Shipments must share one carrier category (locker XOR courier); otherwise
+        ShipX returns error key various_types_of_carrie (upstream spelling).
+        external_id may be null immediately after create — applications refresh via get()
+        or webhooks. This SDK does not poll. Debit accounts often see price=null.
+        Printouts are out of scope for this operation set.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDispatchOrderRequest'
+      responses:
+        '201':
+          description: Dispatch order created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrder'
+        '200':
+          description: Dispatch order created (some environments)
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrder'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      operationId: getOrganizationDispatchOrdersV1
+      tags: [DispatchOrders]
+      summary: List organization dispatch orders
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Single status or comma-separated (e.g. new,sent).
+        - name: tracking_number
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated dispatch orders
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrderListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/dispatch_orders/{dispatch_order_id}:
+    get:
+      operationId: getDispatchOrderByIdV1
+      tags: [DispatchOrders]
+      summary: Get dispatch order by id
+      parameters:
+        - $ref: '#/components/parameters/DispatchOrderIdPath'
+      responses:
+        '200':
+          description: Dispatch order details
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrder'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      operationId: deleteDispatchOrderV1
+      tags: [DispatchOrders]
+      summary: Delete dispatch order
+      description: Allowed only for status new or sent; otherwise invalid_status. Response is typically 204 with empty body.
+      parameters:
+        - $ref: '#/components/parameters/DispatchOrderIdPath'
+      responses:
+        '204':
+          description: Deleted
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/dispatch_orders/{dispatch_order_id}/comment:
+    post:
+      operationId: createDispatchOrderCommentV1
+      tags: [DispatchOrders]
+      summary: Add dispatch order comment
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/DispatchOrderIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DispatchOrderCommentRequest'
+      responses:
+        '200':
+          description: Comment created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrderComment'
+        '201':
+          description: Comment created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrderComment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      operationId: updateDispatchOrderCommentV1
+      tags: [DispatchOrders]
+      summary: Update dispatch order comment
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/DispatchOrderIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DispatchOrderCommentRequest'
+      responses:
+        '200':
+          description: Comment updated
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchOrderComment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      operationId: deleteDispatchOrderCommentV1
+      tags: [DispatchOrders]
+      summary: Delete dispatch order comment
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/DispatchOrderIdPath'
+      responses:
+        '204':
+          description: Deleted
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /v1/dispatch_orders/{dispatch_order_id}/printout:
+    get:
+      operationId: getDispatchOrderPrintoutV1
+      tags: [DispatchOrders]
+      summary: Download dispatch order printout
+      description: Binary PDF manifest for a single dispatch order.
+      parameters:
+        - $ref: '#/components/parameters/DispatchOrderIdPath'
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Pdf, pdf]
+          description: Upstream docs use Pdf.
+      responses:
+        '200':
+          $ref: '#/components/responses/LabelBinary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /v1/organizations/{organization_id}/dispatch_orders/printouts:
+    get:
+      operationId: getOrganizationDispatchOrderPrintoutsV1
+      tags: [DispatchOrders]
+      summary: Download dispatch order / shipment printouts
+      description: |
+        Binary PDF or ZIP. Provide dispatch_order_id[] and/or shipment_ids[] (max 100).
+        Shipments must be confirmed.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Pdf, pdf]
+        - name: dispatch_order_id
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: integer
+              minimum: 1
+          style: form
+          explode: true
+        - name: shipment_ids
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: integer
+              minimum: 1
+          style: form
+          explode: true
+      responses:
+        '200':
+          $ref: '#/components/responses/LabelBinary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /v1/organizations/{organization_id}/mpks:
+    get:
+      operationId: getOrganizationMpksV1
+      tags: [Mpk]
+      summary: List MPK dictionary entries for an organization
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: sort_by
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sort_order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+      responses:
+        '200':
+          description: MPK page
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MpkCollection'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createOrganizationMpkV1
+      tags: [Mpk]
+      summary: Create an MPK dictionary entry
+      description: |
+        `name` is unique within the organization (max 255).
+        Shipment field `mpk` uses this name string, not the numeric id.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MpkWriteRequest'
+      responses:
+        '201':
+          description: Created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mpk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /v1/mpks/{mpk_id}:
+    get:
+      operationId: getMpkByIdV1
+      tags: [Mpk]
+      summary: Get MPK by id
+      parameters:
+        - $ref: '#/components/parameters/MpkIdPath'
+      responses:
+        '200':
+          description: MPK
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mpk'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      operationId: updateMpkV1
+      tags: [Mpk]
+      summary: Update MPK (full replace of name + description)
+      description: |
+        Renaming an MPK does not rewrite historical shipment `mpk` assignments.
+      parameters:
+        - $ref: '#/components/parameters/MpkIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MpkWriteRequest'
+      responses:
+        '200':
+          description: Updated
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mpk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /v1/organizations/{organization_id}/reports/cod:
+    get:
+      operationId: getOrganizationCodReportV1
+      tags: [Reports]
+      summary: Download COD settlement report
+      description: |
+        Binary report (typically CSV). The SDK returns raw bytes only and does not parse rows.
+      parameters:
+        - $ref: '#/components/parameters/OrganizationIdPath'
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2024-01-01"
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2024-01-31"
+        - name: format
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/CodReportFormat'
+      responses:
+        '200':
+          $ref: '#/components/responses/ReportBinary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Bearer token from Parcel Manager (API ShipX / Points).
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PerPage:
+      name: per_page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+    OrganizationIdPath:
+      name: organization_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    ShipmentIdPath:
+      name: shipment_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    LabelFormatQuery:
+      name: format
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/LabelFormat'
+      description: Wire value is lowercase (pdf, zpl, epl). Default pdf when omitted by client libraries that always send it.
+    LabelTypeQuery:
+      name: type
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/LabelType'
+      description: Omit to use API default (normal / courier A6).
+    TrackingNumberPath:
+      name: tracking_number
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+    PointNamePath:
+      name: point_name
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+      description: Point name (e.g. KRA02APP).
+    DispatchOrderIdPath:
+      name: dispatch_order_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    BatchIdPath:
+      name: batch_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    MpkIdPath:
+      name: mpk_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      schema:
+        type: string
+        enum: [pl_PL, en_GB, keys]
+
+  headers:
+    XRequestId:
+      description: Correlation / request identifier.
+      schema:
+        type: string
+
+  schemas:
+    ErrorDetailMap:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
+      description: Field → list of ShipX validation codes.
+    ShipXError:
+      type: object
+      required: [status, error, description]
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+          description: ShipX error key (e.g. validation_failed, resource_not_found).
+        description:
+          type: string
+        details:
+          nullable: true
+          oneOf:
+            - $ref: '#/components/schemas/ErrorDetailMap'
+            - type: 'null'
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          oneOf:
+            - type: number
+            - type: string
+          description: Decimal amount; request examples use JSON number.
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          example: PLN
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        street:
+          type: string
+          nullable: true
+        building_number:
+          type: string
+          nullable: true
+        line1:
+          type: string
+          nullable: true
+        line2:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        post_code:
+          type: string
+          nullable: true
+        country_code:
+          type: string
+          nullable: true
+          example: PL
+    AddressInput:
+      type: object
+      properties:
+        street:
+          type: string
+        building_number:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        post_code:
+          type: string
+        country_code:
+          type: string
+          example: PL
+    Peer:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        company_name:
+          type: string
+          nullable: true
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        address:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+    PeerInput:
+      type: object
+      properties:
+        name:
+          type: string
+        company_name:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          $ref: '#/components/schemas/AddressInput'
+    PaginatedMeta:
+      type: object
+      properties:
+        href:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+          nullable: true
+          description: Present for Points collections.
+    ContactPerson:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+    Organization:
+      type: object
+      required: [id, name]
+      properties:
+        href:
+          type: string
+          nullable: true
+        id:
+          type: integer
+          minimum: 1
+        owner_id:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        tax_id:
+          type: string
+          nullable: true
+        bank_account_number:
+          type: string
+          nullable: true
+        carriers:
+          type: array
+          items:
+            type: string
+        services:
+          type: array
+          items:
+            type: string
+        address:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        invoice_address:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        contact_person:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/ContactPerson'
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    OrganizationStatistics:
+      type: object
+      required: [to_send, in_logistics, delivered]
+      properties:
+        to_send:
+          type: integer
+        in_logistics:
+          type: integer
+        delivered:
+          type: integer
+    OrganizationListResponse:
+      type: object
+      required: [count, page, per_page, items]
+      properties:
+        href:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+    Dimensions:
+      type: object
+      properties:
+        length:
+          type: string
+          nullable: true
+        width:
+          type: string
+          nullable: true
+        height:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+          example: mm
+    Weight:
+      type: object
+      properties:
+        amount:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+          example: kg
+    CustomAttributes:
+      type: object
+      properties:
+        target_point:
+          type: string
+          nullable: true
+        dropoff_point:
+          type: string
+          nullable: true
+        sending_method:
+          type: string
+          nullable: true
+    Parcel:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        template:
+          type: string
+          nullable: true
+        dimensions:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Dimensions'
+        weight:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Weight'
+        is_non_standard:
+          type: boolean
+          nullable: true
+    Offer:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          nullable: true
+        rate:
+          nullable: true
+          oneOf:
+            - type: string
+            - type: number
+            - type: 'null'
+        currency:
+          type: string
+          nullable: true
+        service:
+          type: string
+          nullable: true
+        carrier:
+          type: string
+          nullable: true
+        unavailability_reasons:
+          type: array
+          items:
+            type: string
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          nullable: true
+    Shipment:
+      type: object
+      required: [id, status]
+      properties:
+        href:
+          type: string
+          nullable: true
+        id:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+        tracking_number:
+          type: string
+          nullable: true
+        return_tracking_number:
+          type: string
+          nullable: true
+        service:
+          type: string
+          nullable: true
+        reference:
+          type: string
+          nullable: true
+        is_return:
+          type: boolean
+        sending_method:
+          type: string
+          nullable: true
+        additional_services:
+          type: array
+          items:
+            type: string
+        custom_attributes:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/CustomAttributes'
+        cod:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Money'
+        insurance:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Money'
+        sender:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Peer'
+        receiver:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Peer'
+        selected_offer:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Offer'
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        parcels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Parcel'
+        mpk:
+          type: string
+          nullable: true
+          description: MPK dictionary name (Mpk.name), not numeric MpkId.
+        comments:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    ShipmentListResponse:
+      type: object
+      required: [count, page, per_page, items]
+      properties:
+        href:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+    DimensionsInput:
+      type: object
+      required: [length, width, height]
+      properties:
+        length:
+          type: string
+        width:
+          type: string
+        height:
+          type: string
+        unit:
+          type: string
+          default: mm
+    WeightInput:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: string
+        unit:
+          type: string
+          default: kg
+    ParcelInput:
+      type: object
+      properties:
+        id:
+          type: string
+        template:
+          type: string
+        dimensions:
+          $ref: '#/components/schemas/DimensionsInput'
+        weight:
+          $ref: '#/components/schemas/WeightInput'
+        is_non_standard:
+          type: boolean
+    CustomAttributesInput:
+      type: object
+      properties:
+        target_point:
+          type: string
+        dropoff_point:
+          type: string
+        sending_method:
+          type: string
+    CreateShipmentRequest:
+      type: object
+      required: [parcels]
+      properties:
+        service:
+          type: string
+          nullable: true
+          description: Omit or null for offer mode.
+        parcels:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ParcelInput'
+        receiver:
+          $ref: '#/components/schemas/PeerInput'
+        sender:
+          $ref: '#/components/schemas/PeerInput'
+        custom_attributes:
+          $ref: '#/components/schemas/CustomAttributesInput'
+        cod:
+          $ref: '#/components/schemas/Money'
+        insurance:
+          $ref: '#/components/schemas/Money'
+        reference:
+          type: string
+        comments:
+          type: string
+        additional_services:
+          type: array
+          items:
+            type: string
+        is_return:
+          type: boolean
+        only_choice_of_offer:
+          type: boolean
+        mpk:
+          type: string
+          description: MPK dictionary name (Mpk.name), not numeric MpkId. Must already exist in the organization.
+        end_of_week_collection:
+          type: boolean
+        external_customer_id:
+          type: string
+    UpdateShipmentRequest:
+      type: object
+      description: All fields optional (partial PUT).
+      properties:
+        service:
+          type: string
+        parcels:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParcelInput'
+        receiver:
+          $ref: '#/components/schemas/PeerInput'
+        sender:
+          $ref: '#/components/schemas/PeerInput'
+        custom_attributes:
+          $ref: '#/components/schemas/CustomAttributesInput'
+        cod:
+          $ref: '#/components/schemas/Money'
+        insurance:
+          $ref: '#/components/schemas/Money'
+        reference:
+          type: string
+        comments:
+          type: string
+        additional_services:
+          type: array
+          items:
+            type: string
+        is_return:
+          type: boolean
+        only_choice_of_offer:
+          type: boolean
+        mpk:
+          type: string
+          description: MPK dictionary name (Mpk.name), not numeric MpkId. Must already exist in the organization.
+        end_of_week_collection:
+          type: boolean
+        external_customer_id:
+          type: string
+    SelectOfferRequest:
+      type: object
+      required: [offer_id]
+      properties:
+        offer_id:
+          type: integer
+          minimum: 1
+    ShipmentOfferSelection:
+      type: object
+      required: [id, shipment_id, offer_id]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: Client correlation id for validation errors.
+        shipment_id:
+          type: integer
+          minimum: 1
+        offer_id:
+          type: integer
+          minimum: 1
+    SelectOffersBulkRequest:
+      type: object
+      required: [shipments]
+      properties:
+        shipments:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ShipmentOfferSelection'
+    BulkBuyShipmentsRequest:
+      type: object
+      required: [shipments]
+      properties:
+        shipments:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ShipmentOfferSelection'
+    BatchShipmentInput:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              minimum: 1
+              description: Client correlation id.
+        - $ref: '#/components/schemas/CreateShipmentRequest'
+    CreateBatchRequest:
+      type: object
+      required: [shipments]
+      properties:
+        only_choice_of_offer:
+          type: boolean
+        shipments:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/BatchShipmentInput'
+    BatchShipmentRef:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        href:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+    Batch:
+      type: object
+      required: [id]
+      properties:
+        href:
+          type: string
+          nullable: true
+        id:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          nullable: true
+        shipments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchShipmentRef'
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    LabelFormat:
+      type: string
+      enum: [pdf, zpl, epl]
+      description: Wire format is lowercase.
+    LabelType:
+      type: string
+      enum: [normal, A6, dpi300]
+      description: A6 is case-sensitive on the wire. dpi300 is mainly for ZPL + selected services.
+    LabelBulkDownloadRequest:
+      type: object
+      required: [format, shipment_ids]
+      properties:
+        format:
+          $ref: '#/components/schemas/LabelFormat'
+        type:
+          $ref: '#/components/schemas/LabelType'
+        shipment_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: integer
+            minimum: 1
+    Tracking:
+      type: object
+      required: [tracking_number]
+      properties:
+        tracking_number:
+          type: string
+        service:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        custom_attributes:
+          $ref: '#/components/schemas/TrackingCustomAttributes'
+        tracking_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackingDetail'
+        expected_flow:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TrackingDetail:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        origin_status:
+          type: string
+          nullable: true
+        agency:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        datetime:
+          type: string
+          format: date-time
+          nullable: true
+    TrackingCustomAttributes:
+      type: object
+      properties:
+        size:
+          type: string
+        target_machine_id:
+          type: string
+        dropoff_machine_id:
+          type: string
+        target_machine_detail:
+          $ref: '#/components/schemas/MachineDetail'
+        dropoff_machine_detail:
+          $ref: '#/components/schemas/MachineDetail'
+    MachineDetail:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        location_description:
+          type: string
+        opening_hours:
+          type: string
+    TrackingServiceHistory:
+      type: object
+      properties:
+        href:
+          type: string
+        service:
+          type: string
+        last_service:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+    StatusDefinition:
+      type: object
+      required: [name, title, description]
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+    ServiceDefinition:
+      type: object
+      required: [id, name, description]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        additional_services:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdditionalServiceDefinition'
+    AdditionalServiceDefinition:
+      type: object
+      required: [id, name, description]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+    GeoPoint:
+      type: object
+      description: Geographic coordinates (API may use lat/lng or latitude/longitude).
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        latitude:
+          type: number
+        longitude:
+          type: number
+    Point:
+      type: object
+      required: [name]
+      properties:
+        href:
+          type: string
+          nullable: true
+        name:
+          type: string
+        display_name:
+          type: string
+          nullable: true
+        type:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          nullable: true
+        location:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/GeoPoint'
+        location_type:
+          type: string
+          nullable: true
+        location_description:
+          type: string
+          nullable: true
+        distance:
+          type: number
+          nullable: true
+        opening_hours:
+          type: string
+          nullable: true
+        address:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        address_details:
+          nullable: true
+          description: String or nested object depending on upstream payload.
+          oneOf:
+            - type: string
+            - type: object
+              additionalProperties: true
+            - type: 'null'
+        functions:
+          type: array
+          items:
+            type: string
+        payment_available:
+          type: boolean
+          nullable: true
+        location_247:
+          type: boolean
+          nullable: true
+        is_next:
+          type: boolean
+          nullable: true
+        partner_id:
+          type: integer
+          nullable: true
+        image_url:
+          type: string
+          nullable: true
+        phone_number:
+          type: string
+          nullable: true
+        virtual:
+          type: boolean
+          nullable: true
+        easy_access_zone:
+          type: boolean
+          nullable: true
+        supported_locker_temperatures:
+          type: array
+          items:
+            oneOf:
+              - type: string
+              - type: number
+    PointListResponse:
+      type: object
+      required: [count, page, per_page, items]
+      properties:
+        href:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+          nullable: true
+          description: Present on Points list responses.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+    DispatchOrderStatus:
+      type: string
+      description: Known values new, sent; unknown values may appear.
+    DispatchOrderShipmentRef:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        href:
+          type: string
+          nullable: true
+        tracking_number:
+          type: string
+          nullable: true
+    DispatchOrderComment:
+      type: object
+      required: [comment]
+      properties:
+        id:
+          type: integer
+          nullable: true
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+    DispatchOrderCommentRequest:
+      type: object
+      required: [comment]
+      properties:
+        comment:
+          type: string
+          minLength: 1
+    CreateDispatchOrderRequest:
+      type: object
+      required: [shipments, address, name, phone]
+      properties:
+        shipments:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+            minimum: 1
+          description: Confirmed shipment IDs (SDK sends JSON integers).
+        address:
+          $ref: '#/components/schemas/AddressInput'
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        office_hours:
+          type: string
+          nullable: true
+    DispatchOrder:
+      type: object
+      required: [id, status]
+      properties:
+        href:
+          type: string
+          nullable: true
+        id:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/DispatchOrderStatus'
+        external_id:
+          type: string
+          nullable: true
+          description: May be null immediately after create (async).
+        price:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Money'
+        address:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        shipments:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/DispatchOrderShipmentRef'
+              - type: integer
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchOrderComment'
+        statuses:
+          type: array
+          items:
+            oneOf:
+              - type: string
+              - type: object
+                additionalProperties: true
+        name:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        office_hours:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    DispatchOrderListResponse:
+      type: object
+      required: [count, page, per_page, items]
+      properties:
+        href:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchOrder'
+
+    Mpk:
+      type: object
+      required: [id, name, description]
+      description: |
+        Place of cost creation. Shipment `mpk` uses `name` (not id).
+        Renaming does not rewrite historical shipment assignments.
+      properties:
+        href:
+          type: string
+          nullable: true
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    MpkWriteRequest:
+      type: object
+      required: [name, description]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          minLength: 1
+    MpkCollection:
+      type: object
+      required: [count, page, per_page, items]
+      properties:
+        href:
+          type: string
+          nullable: true
+        count:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mpk'
+    CodReportFormat:
+      type: string
+      description: Known MVP value is csv; other formats may appear upstream.
+      example: csv
+
+    WebhookEnvelope:
+      type: object
+      description: |
+        ShipX push webhook envelope (configured in Parcel Manager — not a client HTTP path).
+        Source IPv4 CIDR: 91.216.25.0/24. No HMAC is documented by InPost.
+        event_ts uses docs format `Y-m-d H:i:s O` (e.g. 2020-03-20 15:08:06 +0100),
+        distinct from ISO-8601 date-times in API JSON responses.
+      required: [event_ts, event, organization_id, payload]
+      properties:
+        event_ts:
+          type: string
+          example: "2020-03-20 15:08:06 +0100"
+        event:
+          $ref: '#/components/schemas/WebhookEvent'
+        organization_id:
+          type: integer
+          minimum: 1
+        payload:
+          oneOf:
+            - $ref: '#/components/schemas/ShipmentConfirmedPayload'
+            - $ref: '#/components/schemas/ShipmentStatusChangedPayload'
+            - $ref: '#/components/schemas/OffersPreparedPayload'
+            - $ref: '#/components/schemas/UnknownWebhookPayload'
+    WebhookEvent:
+      type: string
+      description: |
+        Known values: shipment_confirmed, shipment_status_changed, offers_prepared.
+        Unknown values are accepted by the SDK parser as an opaque payload.
+      example: shipment_confirmed
+    ShipmentConfirmedPayload:
+      type: object
+      required: [shipment_id, tracking_number]
+      properties:
+        shipment_id:
+          type: integer
+          minimum: 1
+        tracking_number:
+          type: string
+    ShipmentStatusChangedPayload:
+      type: object
+      required: [shipment_id, status]
+      properties:
+        shipment_id:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+        tracking_number:
+          type: string
+          nullable: true
+        return_tracking_number:
+          type: string
+          nullable: true
+          description: Present for returned_to_sender and similar flows.
+    OffersPreparedPayload:
+      type: object
+      required: [shipment_id]
+      properties:
+        shipment_id:
+          type: integer
+          minimum: 1
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+    UnknownWebhookPayload:
+      type: object
+      description: Opaque object retained for unrecognized webhook event types.
+      additionalProperties: true
+
+  responses:
+    LabelBinary:
+      description: Label binary (PDF, ZPL, EPL, or ZIP when mixed services)
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+        Content-Disposition:
+          schema:
+            type: string
+      content:
+        application/pdf:
+          schema:
+            type: string
+            format: binary
+        application/zip:
+          schema:
+            type: string
+            format: binary
+        application/octet-stream:
+          schema:
+            type: string
+            format: binary
+        text/plain:
+          schema:
+            type: string
+            format: binary
+    ReportBinary:
+      description: COD / settlement report binary (typically CSV)
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+        Content-Disposition:
+          schema:
+            type: string
+      content:
+        text/csv:
+          schema:
+            type: string
+            format: binary
+        application/octet-stream:
+          schema:
+            type: string
+            format: binary
+        application/pdf:
+          schema:
+            type: string
+            format: binary
+    BadRequest:
+      description: Bad request
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ShipXError'
+    ValidationFailed:
+      description: Validation failed (ShipX error=validation_failed)
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ShipXError'
+    Forbidden:
+      description: Forbidden / access denied
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ShipXError'
+    NotFound:
+      description: Resource not found
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ShipXError'
+    ServerError:
+      description: Upstream server error
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ShipXError'

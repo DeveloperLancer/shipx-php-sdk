@@ -1,0 +1,23 @@
+{
+    "schemaVersion": 1,
+    "checkedAt": "2026-08-06",
+    "openApiVersion": "3.0.3",
+    "openapiPath": "openapi/openapi.yaml",
+    "openapiSha256": "7f0a74d147d89244384faba00e05166c36c4458f4e73341471535c78f7ef4066",
+    "operationsCount": 37,
+    "implementedCount": 37,
+    "redistribution": {
+        "fullOpenApiCommitted": true,
+        "note": "Unofficial SDK-maintained OpenAPI; not an official InPost spec."
+    },
+    "sources": [
+        {
+            "type": "inventory",
+            "path": "docs/knowledge-base/15-endpoints-inventory.md"
+        },
+        {
+            "type": "confluence",
+            "url": "https://dokumentacja-inpost.atlassian.net/wiki/spaces/PL/pages/622754/API+ShipX"
+        }
+    ]
+}

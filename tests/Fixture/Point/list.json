@@ -1,0 +1,39 @@
+{
+  "href": "https://api-shipx-pl.easypack24.net/v1/points",
+  "count": 1,
+  "page": 1,
+  "per_page": 25,
+  "total_pages": 3,
+  "items": [
+    {
+      "href": "https://api-shipx-pl.easypack24.net/v1/points/KRA02APP",
+      "name": "KRA02APP",
+      "display_name": "Paczkomat KRA02APP",
+      "type": ["parcel_locker"],
+      "status": "Operating",
+      "location": { "lat": 50.06143, "lng": 19.93658 },
+      "location_type": "Building",
+      "location_description": "Near entrance",
+      "opening_hours": "24/7",
+      "address": {
+        "street": "Floriańska",
+        "building_number": "1",
+        "city": "Kraków",
+        "post_code": "31-019",
+        "country_code": "PL"
+      },
+      "address_details": "Building A",
+      "functions": ["parcel"],
+      "payment_available": true,
+      "location_247": true,
+      "is_next": false,
+      "partner_id": 0,
+      "image_url": "https://example.com/kra02app.png",
+      "phone_number": null,
+      "virtual": false,
+      "easy_access_zone": true,
+      "supported_locker_temperatures": [4, 20],
+      "future_unknown_field": "ignored"
+    }
+  ]
+}

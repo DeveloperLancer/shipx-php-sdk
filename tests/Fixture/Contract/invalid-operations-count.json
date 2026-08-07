@@ -1,0 +1,21 @@
+{
+    "schemaVersion": 1,
+    "source": "docs/knowledge-base/15-endpoints-inventory.md",
+    "openApiVersion": "3.0.3",
+    "operationsCount": 1,
+    "operations": [
+        {
+            "operationId": "getOrganizationsV1",
+            "method": "GET",
+            "path": "/v1/organizations",
+            "domain": "organizations",
+            "tag": "Organizations",
+            "phase": 5,
+            "priority": "MVP",
+            "auth": "bearer",
+            "deprecated": false,
+            "verification": "confluence-docs",
+            "sdkStatus": "planned"
+        }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/shipments/1001",
+  "id": 1001,
+  "status": "offers_prepared",
+  "tracking_number": null,
+  "service": null,
+  "reference": "ORDER-OFFER",
+  "is_return": false,
+  "offers": [
+    {
+      "id": 203,
+      "status": "available",
+      "rate": 13.5,
+      "currency": "PLN",
+      "service": {
+        "id": "inpost_locker_standard",
+        "name": "Paczkomatowa Standardowa",
+        "description": "Standard"
+      },
+      "carrier": {
+        "id": "inpost_locker",
+        "name": "InPost Paczkomaty"
+      },
+      "unavailability_reasons": null
+    }
+  ],
+  "selected_offer": null,
+  "transactions": [],
+  "parcels": [{ "template": "small" }],
+  "receiver": {
+    "first_name": "Jan",
+    "last_name": "Kowalski",
+    "email": "test@inpost.pl",
+    "phone": "111222333"
+  },
+  "created_at": "2026-08-06T10:00:00+02:00",
+  "updated_at": "2026-08-06T10:01:00+02:00"
+}

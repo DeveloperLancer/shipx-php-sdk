@@ -1,0 +1,6 @@
+{
+  "href": "https://api-shipx-pl.easypack24.net/v1/tracking/5200000123456/service_history",
+  "service": "inpost_locker_standard",
+  "last_service": "inpost_locker_standard",
+  "updated_at": "2023-12-18T11:20:06.000+01:00"
+}

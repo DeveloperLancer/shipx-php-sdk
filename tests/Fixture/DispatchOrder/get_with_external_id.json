@@ -1,0 +1,37 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/dispatch_orders/501",
+  "id": 501,
+  "status": "sent",
+  "external_id": "DO-EXT-999",
+  "price": null,
+  "name": "Punkt odbioru",
+  "phone": "505404202",
+  "address": {
+    "street": "Malborska",
+    "building_number": "130",
+    "city": "Krakow",
+    "post_code": "31-209",
+    "country_code": "PL"
+  },
+  "shipments": [
+    {
+      "id": 1001,
+      "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/shipments/1001",
+      "tracking_number": "5200000123456"
+    },
+    1002
+  ],
+  "comments": [
+    {
+      "id": 1,
+      "comment": "Proszę o odbiór po 14",
+      "created_at": "2026-08-06T11:00:00.000+02:00"
+    }
+  ],
+  "statuses": [
+    "new",
+    { "status": "sent" }
+  ],
+  "created_at": "2026-08-06T10:00:00.000+02:00",
+  "updated_at": "2026-08-06T12:00:00.000+02:00"
+}

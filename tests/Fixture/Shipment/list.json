@@ -1,0 +1,20 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/organizations/1/shipments?page=1",
+  "count": 1,
+  "page": 1,
+  "per_page": 20,
+  "items": [
+    {
+      "id": 1001,
+      "status": "created",
+      "tracking_number": null,
+      "service": "inpost_locker_standard",
+      "reference": "ORDER-123",
+      "is_return": false,
+      "parcels": [{ "template": "small" }],
+      "offers": [],
+      "transactions": [],
+      "additional_services": []
+    }
+  ]
+}

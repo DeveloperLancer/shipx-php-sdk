@@ -1,0 +1,31 @@
+{
+  "event_ts": "2020-03-20 15:10:00 +0100",
+  "event": "offers_prepared",
+  "organization_id": 1,
+  "payload": {
+    "shipment_id": 49,
+    "offers": [
+      {
+        "id": 203,
+        "status": "available",
+        "rate": "8.99",
+        "currency": "PLN",
+        "service": "inpost_locker_standard",
+        "carrier": "inpost",
+        "unavailability_reasons": []
+      },
+      {
+        "id": 204,
+        "status": "unavailable",
+        "rate": null,
+        "currency": "PLN",
+        "service": "inpost_courier_standard",
+        "carrier": "inpost",
+        "unavailability_reasons": ["service_unavailable"]
+      },
+      {
+        "status": "available"
+      }
+    ]
+  }
+}

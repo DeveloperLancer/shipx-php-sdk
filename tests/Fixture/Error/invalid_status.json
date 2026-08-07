@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "invalid_status",
+  "description": "Dispatch order cannot be deleted in the current status",
+  "details": null
+}

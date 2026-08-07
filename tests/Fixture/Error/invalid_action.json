@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "invalid_action",
+  "description": "Invalid action for current shipment status",
+  "details": null
+}

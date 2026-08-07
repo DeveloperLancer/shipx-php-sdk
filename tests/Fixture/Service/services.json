@@ -1,0 +1,25 @@
+[
+  {
+    "id": "inpost_locker_standard",
+    "name": "Paczkomat Standard",
+    "description": "Delivery to Paczkomat",
+    "additional_services": [
+      {
+        "id": "insurance",
+        "name": "Insurance",
+        "description": "Parcel insurance"
+      },
+      {
+        "id": "cod",
+        "name": "Cash on delivery",
+        "description": "Collect payment on delivery"
+      }
+    ]
+  },
+  {
+    "id": "inpost_courier_standard",
+    "name": "Courier Standard",
+    "description": "Courier delivery",
+    "additional_services": []
+  }
+]

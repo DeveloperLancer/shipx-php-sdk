@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "offer_expired",
+  "description": "Offer has expired",
+  "details": null
+}

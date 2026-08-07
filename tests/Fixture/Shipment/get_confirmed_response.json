@@ -1,0 +1,37 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/shipments/1001",
+  "id": 1001,
+  "status": "confirmed",
+  "tracking_number": "5200000123456",
+  "return_tracking_number": null,
+  "service": "inpost_locker_standard",
+  "reference": "ORDER-123",
+  "is_return": false,
+  "sending_method": "dispatch_order",
+  "additional_services": ["sms"],
+  "custom_attributes": {
+    "target_point": "KRA012",
+    "sending_method": "dispatch_order"
+  },
+  "cod": { "amount": "12.50", "currency": "PLN" },
+  "insurance": { "amount": 25, "currency": "PLN" },
+  "receiver": {
+    "first_name": "Jan",
+    "last_name": "Kowalski",
+    "email": "test@inpost.pl",
+    "phone": "111222333"
+  },
+  "selected_offer": {
+    "id": 55,
+    "status": "bought",
+    "rate": null,
+    "currency": "PLN",
+    "service": "inpost_locker_standard",
+    "carrier": "inpost_locker"
+  },
+  "offers": [],
+  "transactions": [{ "id": 9, "status": "success" }],
+  "parcels": [{ "template": "small" }],
+  "created_at": "2024-06-15T12:30:00+02:00",
+  "updated_at": "2024-06-15T12:35:00+02:00"
+}

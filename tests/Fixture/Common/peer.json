@@ -1,0 +1,16 @@
+{
+  "id": 1,
+  "name": "Jan Kowalski",
+  "company_name": null,
+  "first_name": "Jan",
+  "last_name": "Kowalski",
+  "email": "jan@example.com",
+  "phone": "500600700",
+  "address": {
+    "street": "Malborska",
+    "building_number": "130",
+    "city": "Kraków",
+    "post_code": "31-209",
+    "country_code": "PL"
+  }
+}

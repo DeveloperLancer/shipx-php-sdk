@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "already_dispatched",
+  "description": "Shipment already assigned to a dispatch order",
+  "details": null
+}

@@ -1,0 +1,9 @@
+/.idea/
+/build/
+/var/
+/var/stage/
+/vendor/
+/.php-cs-fixer.cache
+/.phpunit.cache
+.env
+.env.*

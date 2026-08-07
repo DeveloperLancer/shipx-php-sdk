@@ -1,0 +1,25 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/shipments/1001",
+  "id": 1001,
+  "status": "confirmed",
+  "tracking_number": null,
+  "service": "inpost_locker_standard",
+  "selected_offer": {
+    "id": 203,
+    "status": "bought",
+    "rate": 13.5,
+    "currency": "PLN",
+    "service": "inpost_locker_standard",
+    "carrier": "inpost_locker"
+  },
+  "offers": [],
+  "transactions": [{ "id": 9, "status": "initiated" }],
+  "parcels": [{ "template": "small" }],
+  "receiver": {
+    "first_name": "Jan",
+    "last_name": "Kowalski",
+    "phone": "111222333"
+  },
+  "created_at": "2026-08-06T10:00:00+02:00",
+  "updated_at": "2026-08-06T10:03:00+02:00"
+}

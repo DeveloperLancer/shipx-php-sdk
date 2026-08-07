@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ready_to_pickup",
+    "title": "Ready for pickup",
+    "description": "Parcel is waiting in a Paczkomat"
+  },
+  {
+    "name": "delivered",
+    "title": "Delivered",
+    "description": "Parcel has been delivered"
+  }
+]

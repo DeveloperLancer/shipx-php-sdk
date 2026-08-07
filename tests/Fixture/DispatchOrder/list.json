@@ -1,0 +1,17 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/organizations/7/dispatch_orders",
+  "count": 1,
+  "page": 1,
+  "per_page": 20,
+  "items": [
+    {
+      "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/dispatch_orders/501",
+      "id": 501,
+      "status": "new",
+      "external_id": null,
+      "shipments": [1001],
+      "comments": [],
+      "statuses": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "invalid_target_point_for_end_of_week_collection",
+  "description": "Target point does not support weekend collection",
+  "details": null
+}

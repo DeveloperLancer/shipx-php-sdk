@@ -1,0 +1,98 @@
+{
+    "name": "dev-lancer/shipx-php-sdk",
+    "description": "Independent PHP SDK for the InPost ShipX API",
+    "keywords": [
+        "api",
+        "inpost",
+        "sdk",
+        "shipx"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^8.1",
+        "ext-json": "*",
+        "nyholm/psr7": "^1.8",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0",
+        "symfony/http-client": "^6.4 || ^7.4 || ^8.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpdocumentor/phpdocumentor": "^3.10",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^10.5",
+        "symfony/yaml": "^6.4 || ^7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "DevLancer\\ShipX\\": "src/"
+        },
+        "exclude-from-classmap": [
+            "vendor/phpdocumentor/filesystem/Flysystem/"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DevLancer\\ShipX\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {},
+        "platform": {
+            "php": "8.1.33"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "Use Guzzle as the PSR-18 HTTP client through GuzzleHttpClientFactory."
+    },
+    "archive": {
+        "exclude": [
+            "/.github",
+            "/.idea",
+            "/build",
+            "/docs",
+            "/examples",
+            "/tests",
+            "/tools",
+            "/var",
+            "/vendor",
+            "/.editorconfig",
+            "/.gitattributes",
+            "/.php-cs-fixer.dist.php",
+            "/composer.lock",
+            "/phpdoc.dist.xml",
+            "/phpstan-max.neon.dist",
+            "/phpstan.neon.dist",
+            "/phpunit.xml.dist"
+        ]
+    },
+    "scripts": {
+        "validate-project": [
+            "@composer validate --strict",
+            "@composer dump-autoload --optimize --strict-psr"
+        ],
+        "test": "phpunit --exclude-group stage",
+        "test-stage": "phpunit --testsuite stage",
+        "phpstan": "phpstan analyse --no-progress --memory-limit=1G -c phpstan.neon.dist",
+        "phpstan:max": "phpstan analyse --no-progress --memory-limit=1G -c phpstan-max.neon.dist",
+        "cs-check": "php-cs-fixer check --diff --using-cache=no",
+        "cs-fix": "php-cs-fixer fix",
+        "docs-check": "@php tools/quality/check-documentation.php",
+        "docs-build": "@php vendor/phpdocumentor/phpdocumentor/bin/phpdoc run -c phpdoc.dist.xml",
+        "contract-check": "@php tools/contract/validate-contract-data.php resources/contract",
+        "quality": [
+            "@validate-project",
+            "@contract-check",
+            "@cs-check",
+            "@phpstan",
+            "@test",
+            "@docs-check"
+        ]
+    }
+}

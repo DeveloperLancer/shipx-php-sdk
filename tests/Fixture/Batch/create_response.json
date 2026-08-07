@@ -1,0 +1,18 @@
+{
+  "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/batches/77",
+  "id": 77,
+  "status": "created",
+  "shipments": [
+    {
+      "id": 1001,
+      "href": "https://sandbox-api-shipx-pl.easypack24.net/v1/shipments/1001",
+      "status": "created"
+    },
+    {
+      "id": 1002,
+      "status": "created"
+    }
+  ],
+  "created_at": "2026-08-06T10:00:00+02:00",
+  "updated_at": "2026-08-06T10:00:00+02:00"
+}

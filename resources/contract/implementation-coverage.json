@@ -1,0 +1,155 @@
+{
+    "schemaVersion": 1,
+    "operationsCount": 37,
+    "implementedCount": 37,
+    "implementedOperations": [
+        {
+            "operationId": "getOrganizationsV1",
+            "publicMethod": "OrganizationsResource::list()"
+        },
+        {
+            "operationId": "getOrganizationByIdV1",
+            "publicMethod": "OrganizationsResource::get()"
+        },
+        {
+            "operationId": "getOrganizationStatisticsV1",
+            "publicMethod": "OrganizationsResource::statistics()"
+        },
+        {
+            "operationId": "createOrganizationShipmentV1",
+            "publicMethod": "ShipmentsResource::create()"
+        },
+        {
+            "operationId": "getShipmentByIdV1",
+            "publicMethod": "ShipmentsResource::get()"
+        },
+        {
+            "operationId": "getOrganizationShipmentsV1",
+            "publicMethod": "ShipmentsResource::list()"
+        },
+        {
+            "operationId": "getShipmentLabelV1",
+            "publicMethod": "LabelsResource::download()"
+        },
+        {
+            "operationId": "getOrganizationShipmentLabelsV1",
+            "publicMethod": "LabelsResource::downloadMany(LabelBulkMethod::Get)"
+        },
+        {
+            "operationId": "createOrganizationShipmentLabelsV1",
+            "publicMethod": "LabelsResource::downloadMany(LabelBulkMethod::Post)"
+        },
+        {
+            "operationId": "getTrackingByNumberV1",
+            "publicMethod": "TrackingResource::get()"
+        },
+        {
+            "operationId": "getTrackingServiceHistoryV1",
+            "publicMethod": "TrackingResource::serviceHistory()"
+        },
+        {
+            "operationId": "getStatusesV1",
+            "publicMethod": "StatusesResource::list()"
+        },
+        {
+            "operationId": "getServicesV1",
+            "publicMethod": "ServicesResource::list()"
+        },
+        {
+            "operationId": "getPointsV1",
+            "publicMethod": "PointsResource::list()"
+        },
+        {
+            "operationId": "getPointByNameV1",
+            "publicMethod": "PointsResource::get()"
+        },
+        {
+            "operationId": "createOrganizationDispatchOrderV1",
+            "publicMethod": "DispatchOrdersResource::create()"
+        },
+        {
+            "operationId": "getOrganizationDispatchOrdersV1",
+            "publicMethod": "DispatchOrdersResource::list()"
+        },
+        {
+            "operationId": "getDispatchOrderByIdV1",
+            "publicMethod": "DispatchOrdersResource::get()"
+        },
+        {
+            "operationId": "deleteDispatchOrderV1",
+            "publicMethod": "DispatchOrdersResource::delete()"
+        },
+        {
+            "operationId": "createDispatchOrderCommentV1",
+            "publicMethod": "DispatchOrdersResource::addComment()"
+        },
+        {
+            "operationId": "updateDispatchOrderCommentV1",
+            "publicMethod": "DispatchOrdersResource::updateComment()"
+        },
+        {
+            "operationId": "deleteDispatchOrderCommentV1",
+            "publicMethod": "DispatchOrdersResource::deleteComment()"
+        },
+        {
+            "operationId": "updateShipmentV1",
+            "publicMethod": "ShipmentsResource::update()"
+        },
+        {
+            "operationId": "deleteShipmentV1",
+            "publicMethod": "ShipmentsResource::cancel()"
+        },
+        {
+            "operationId": "selectShipmentOfferV1",
+            "publicMethod": "ShipmentsResource::selectOffer()"
+        },
+        {
+            "operationId": "buyShipmentV1",
+            "publicMethod": "ShipmentsResource::buy()"
+        },
+        {
+            "operationId": "selectOrganizationShipmentOffersV1",
+            "publicMethod": "ShipmentsResource::selectOffers()"
+        },
+        {
+            "operationId": "bulkBuyOrganizationShipmentsV1",
+            "publicMethod": "ShipmentsResource::bulkBuy()"
+        },
+        {
+            "operationId": "createOrganizationBatchV1",
+            "publicMethod": "BatchesResource::create()"
+        },
+        {
+            "operationId": "getBatchByIdV1",
+            "publicMethod": "BatchesResource::get()"
+        },
+        {
+            "operationId": "getDispatchOrderPrintoutV1",
+            "publicMethod": "DispatchOrdersResource::downloadPrintout()"
+        },
+        {
+            "operationId": "getOrganizationDispatchOrderPrintoutsV1",
+            "publicMethod": "DispatchOrdersResource::downloadPrintouts()"
+        },
+        {
+            "operationId": "getOrganizationMpksV1",
+            "publicMethod": "MpksResource::list()"
+        },
+        {
+            "operationId": "createOrganizationMpkV1",
+            "publicMethod": "MpksResource::create()"
+        },
+        {
+            "operationId": "getMpkByIdV1",
+            "publicMethod": "MpksResource::get()"
+        },
+        {
+            "operationId": "updateMpkV1",
+            "publicMethod": "MpksResource::update()"
+        },
+        {
+            "operationId": "getOrganizationCodReportV1",
+            "publicMethod": "ReportsResource::cod()"
+        }
+    ]
+}

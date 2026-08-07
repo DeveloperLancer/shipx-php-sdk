@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "error": "invalid_parameter",
+  "description": "Invalid parameter",
+  "details": null
+}

@@ -1,0 +1,221 @@
+{
+    "schemaVersion": 1,
+    "decisions": [
+        {
+            "id": "FORMAL-001",
+            "decision": "Publish the Composer package as dev-lancer/shipx-php-sdk under the MIT license.",
+            "owner": "Project owner",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-002",
+            "decision": "Describe the package as an independent, unofficial SDK — not an official InPost product.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-003",
+            "decision": "Maintain an unofficial OpenAPI 3.0.3 specification in openapi/openapi.yaml and commit it with the package.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-004",
+            "decision": "Organization scoping for MVP is OrganizationId passed per resource method (not a client-wide default org).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-005",
+            "decision": "PHPStan floor is level 7; target is level 9 (phpstan:max).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-006",
+            "decision": "resources/contract/operations.json is the canonical inventory of 37 operations; OpenAPI paths must be a subset of that inventory.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-007",
+            "decision": "Do not generate PHP SDK code from OpenAPI.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-008",
+            "decision": "The SDK library must not poll async shipment state and must not run a webhook HTTP server.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-009",
+            "decision": "Public endpoints (no bearer required): tracking, tracking service_history, statuses, and services.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-010",
+            "decision": "Authentication is a static Bearer token from Parcel Manager (no OAuth client in the SDK).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-011",
+            "decision": "Label format wire values are lowercase (pdf, zpl, epl).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-012",
+            "decision": "Successful binary API responses (labels, later printouts) are decoded by BinaryResponseDecoder, not JsonResponseDecoder.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-013",
+            "decision": "Bulk label downloads are limited to 100 shipment ids; the library does not write label bytes to disk.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-014",
+            "decision": "Query list parameters are encoded as key[]= via Internal\\QueryString (not indexed key[0]= from http_build_query).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-015",
+            "decision": "ShipXClient::createPublic() builds a tokenless client for public endpoints (tracking, statuses, services).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-016",
+            "decision": "Public operations never send an Authorization header, including when using an authenticated ShipXClient.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-017",
+            "decision": "Sandbox tracking is unsupported/unreliable and is documented as such; unit tests do not require live sandbox tracking.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-018",
+            "decision": "Preserve the upstream ShipX error key spelling uknown_tracking_number and map it to BadRequestException.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-019",
+            "decision": "Points endpoints require Bearer auth via the authenticated executor; ShipXClient::createPublic()->points() throws ConfigurationException.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-020",
+            "decision": "Points use the configured ShipX Environment base URL (api-shipx-pl.easypack24.net / sandbox), not api.inpost.pl.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-021",
+            "decision": "The SDK does not embed Geowidget, maps helpers, or Points caching; applications own UI and cache/sync strategy.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-022",
+            "decision": "DELETE dispatch-order and comment operations map HTTP 204 to ApiResponse with data=null; public methods do not return void.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-023",
+            "decision": "Preserve the upstream ShipX error key spelling various_types_of_carrie.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-024",
+            "decision": "The SDK does not poll for dispatch-order external_id and does not auto-create dispatch orders after shipment create.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-025",
+            "decision": "The SDK does not poll for offers_prepared, buy confirmation, or batch child shipments.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-026",
+            "decision": "Shipment cancel uses DELETE and returns ApiResponse with data=null on HTTP 204; the public method is cancel().",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-027",
+            "decision": "Preserve the upstream ShipX error key offer_expired and map it to BadRequestException.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-028",
+            "decision": "Dispatch-order printouts are binary downloads via BinaryResponseDecoder (same family as labels).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-029",
+            "decision": "Webhook parsing is library-only (DTO/parser/IP helper); the SDK does not expose webhook HTTP paths or count webhooks as client operations (operationsCount unchanged).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-030",
+            "decision": "Unknown webhook event values parse successfully into an envelope with UnknownWebhookPayload; they do not throw.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-031",
+            "decision": "Webhook event_ts uses the InPost docs format (Y-m-d H:i:s O, e.g. 2020-03-20 15:08:06 +0100), distinct from ISO-8601 response date-times.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-032",
+            "decision": "No HMAC verification in the SDK; integrators should allowlist source CIDR 91.216.25.0/24 (helper provided).",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-033",
+            "decision": "Shipment mpk field is the MPK name string (not MpkId); MPK dictionary CRUD uses MpkId only in resource paths.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-034",
+            "decision": "COD report is a binary download via BinaryResponseDecoder::decodeBinary into DownloadedReport; the SDK does not parse CSV rows.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-035",
+            "decision": "COD report requires query params start_date, end_date, and format.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        },
+        {
+            "id": "FORMAL-036",
+            "decision": "MPK has no DELETE endpoint in the inventory; the SDK does not invent one.",
+            "owner": "SDK maintainers",
+            "status": "adopted"
+        }
+    ]
+}
